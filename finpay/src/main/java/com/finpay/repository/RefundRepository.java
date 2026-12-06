@@ -48,6 +48,13 @@ public interface RefundRepository
             Long paymentId
     );
 
-
+    @Query("""
+            SELECT COALESCE(SUM(r.amount), 0)
+            FROM Refund r
+            WHERE r.status = :status
+            """)
+    BigDecimal calculateTotalRefundAmount(
+            @Param("status") RefundStatus status
+    );
 }
 

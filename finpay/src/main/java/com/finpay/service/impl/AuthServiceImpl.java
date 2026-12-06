@@ -18,6 +18,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.core.GrantedAuthority;
 
 @Service
 @AllArgsConstructor
@@ -31,6 +32,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse login(LoginRequest request) {
 
+        // 1. Authenticate user credentials
         Authentication authentication =
                 authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(
@@ -39,12 +41,30 @@ public class AuthServiceImpl implements AuthService {
                         )
                 );
 
+        // 2. Retrieve authenticated user details
         UserDetails userDetails =
                 (UserDetails) authentication.getPrincipal();
 
-        String token = jwtService.generateToken(userDetails);
+        // 3. Extract authenticated user role
+        String role = userDetails.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(authority ->
+                        authority.equals("ROLE_ADMIN") ||
+                                authority.equals("ROLE_USER"))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "User role not found"
+                        ));
 
-        return new LoginResponse(token, "Bearer");
+        // 4. Generate JWT containing the role
+        String token = jwtService.generateToken(
+                userDetails, role
+        );
+
+        // 5. Return authentication response
+        return new LoginResponse(token, role);
     }
 
 
