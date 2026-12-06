@@ -1,0 +1,15 @@
+package com.finpay.entity;
+
+public enum AdminActionType {
+
+    USER_BLOCKED,
+    USER_UNBLOCKED,
+
+    MERCHANT_APPROVED,
+    MERCHANT_REJECTED,
+    MERCHANT_SUSPENDED,
+    MERCHANT_REACTIVATED,
+
+    WALLET_FROZEN,
+    WALLET_UNFROZEN
+}
